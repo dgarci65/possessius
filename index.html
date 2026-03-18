@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Joc de Possessius - Català A1</title>
+    <style>
+        :root {
+            --primary: #ffcc00; /* Groc viu */
+            --secondary: #ff4444; /* Vermell suau */
+            --success: #4CAF50;
+            --error: #f44336;
+            --bg: #f0f8ff;
+            --text: #333;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            padding: 10px;
+            box-sizing: border-box;
+        }
+
+        #game-container {
+            background: white;
+            padding: 2rem;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+            border: 4px solid var(--primary);
+        }
+
+        h1 { color: var(--secondary); font-size: 1.5rem; margin-bottom: 1rem; }
+
+        .progress { font-size: 0.9rem; color: #666; margin-bottom: 1rem; }
+
+        #sentence {
+            font-size: 1.3rem;
+            margin-bottom: 2rem;
+            min-height: 60px;
+            line-height: 1.5;
+        }
+
+        .blank {
+            color: var(--secondary);
+            font-weight: bold;
+            border-bottom: 2px dashed var(--secondary);
+            padding: 0 5px;
+        }
+
+        .options {
+            display: grid;
+            gap: 10px;
+        }
+
+        button {
+            padding: 15px;
+            font-size: 1.1rem;
+            border: none;
+            border-radius: 12px;
+            background: #eee;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: bold;
+        }
+
+        button:active { transform: scale(0.95); }
+
+        .correct { background-color: var(--success) !important; color: white; }
+        .wrong { background-color: var(--error) !important; color: white; }
+
+        #result-screen { display: none; }
+        .restart-btn { background: var(--primary); margin-top: 20px; width: 100%; }
+    </style>
+</head>
+<body>
+
+<div id="game-container">
+    <div id="quiz-screen">
+        <div class="progress">Pregunta <span id="current">1</span> de 10</div>
+        <h1>Emplena el buit</h1>
+        <div id="sentence">Cregant frase...</div>
+        <div class="options" id="options">
+            </div>
+    </div>
+
+    <div id="result-screen">
+        <h1>🎉 Molt bé!</h1>
+        <p id="score-text"></p>
+        <button class="restart-btn" onclick="location.reload()">Torna a jugar</button>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        { q: "Vaig a casa <span class='blank'>____</span> per dinar.", a: "meva", alt: ["meu", "meves"] },
+        { q: "El <span class='blank'>____</span> germà viu a Badalona.", a: "meu", alt: ["meva", "meus"] },
+        { q: "On estan les <span class='blank'>____</span> claus?", a: "teves", alt: ["teva", "teus"] },
+        { q: "En Joan renta el <span class='blank'>____</span> cotxe.", a: "seu", alt: ["seva", "seus"] },
+        { q: "La <span class='blank'>____</span> mare és metgessa.", a: "teva", alt: ["teu", "teves"] },
+        { q: "Aquests són els <span class='blank'>____</span> llibres de català.", a: "meus", alt: ["meva", "meu"] },
+        { q: "La Maria i la <span class='blank'>____</span> germana van al cinema.", a: "seva", alt: ["seu", "seves"] },
+        { q: "Són aquests els <span class='blank'>____</span> amics?", a: "teus", alt: ["teva", "teu"] },
+        { q: "M'agraden molt les <span class='blank'>____</span> sabates noves.", a: "teves", alt: ["teu", "teu"] },
+        { q: "He perdut el <span class='blank'>____</span> bolígraf.", a: "meu", alt: ["meva", "meves"] }
+    ];
+
+    let currentIdx = 0;
+    let score = 0;
+
+    function loadQuestion() {
+        const q = questions[currentIdx];
+        document.getElementById("current").innerText = currentIdx + 1;
+        document.getElementById("sentence").innerHTML = q.q;
+        
+        const optsContainer = document.getElementById("options");
+        optsContainer.innerHTML = "";
+        
+        const allOpts = [...q.alt, q.a].sort(() => Math.random() - 0.5);
+        
+        allOpts.forEach(opt => {
+            const btn = document.createElement("button");
+            btn.innerText = opt;
+            btn.onclick = () => checkAnswer(btn, opt, q.a);
+            optsContainer.appendChild(btn);
+        });
+    }
+
+    function checkAnswer(btn, selected, correct) {
+        const buttons = document.querySelectorAll(".options button");
+        buttons.forEach(b => b.style.pointerEvents = "none");
+
+        if (selected === correct) {
+            btn.classList.add("correct");
+            score++;
+            setTimeout(nextQuestion, 800);
+        } else {
+            btn.classList.add("wrong");
+            setTimeout(() => {
+                btn.style.pointerEvents = "auto";
+                btn.classList.remove("wrong");
+            }, 800);
+        }
+    }
+
+    function nextQuestion() {
+        currentIdx++;
+        if (currentIdx < questions.length) {
+            loadQuestion();
+        } else {
+            showResults();
+        }
+    }
+
+    function showResults() {
+        document.getElementById("quiz-screen").style.display = "none";
+        document.getElementById("result-screen").style.display = "block";
+        document.getElementById("score-text").innerText = `Has encertat ${score} de ${questions.length} frases.`;
+    }
+
+    loadQuestion();
+</script>
+
+</body>
+</html>
